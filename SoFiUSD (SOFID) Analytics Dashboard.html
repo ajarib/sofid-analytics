@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoFiUSD (SOFID) Institutional Analytics Dashboard — Dec 18, 2026</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#060A13',
+            surface: '#0C1220',
+            surfaceLight: '#131C31',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      background-color: #060A13;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(6, 182, 212, 0.06), transparent);
+      color: #F8FAFC;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 24, 41, 0.90) 0%, rgba(10, 15, 28, 0.94) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-card-hover {
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    @keyframes spin-smooth {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-spin-smooth {
+      animation: spin-smooth 0.8s linear infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060A13;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="glass-card px-4 py-3 rounded-xl shadow-2xl border-emerald-500/30 flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message" class="text-sm font-medium text-slate-100">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- HEADER & GLOBAL CONTROLS -->
+    <header class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <!-- SOFID Token Emblem -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-cyan-500/20 to-violet-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-950/40">
+          <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2" stroke-opacity="0.35"/>
+            <path d="M16 7V25M20.5 11.5C20.5 9.84315 18.4853 8.5 16 8.5C13.5147 8.5 11.5 9.84315 11.5 11.5C11.5 13.1569 13.5147 14.5 16 14.5C18.4853 14.5 20.5 15.8431 20.5 17.5C20.5 19.1569 18.4853 20.5 16 20.5C13.5147 20.5 11.5 19.1569 11.5 17.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">SoFiUSD</h1>
+            <span class="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              SOFID
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="live-timestamp">Updated Dec 18, 2026 • 7:30 AM IST</span>
+            </span>
+          </div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-400">
+            <span class="inline-flex items-center gap-1.5 text-cyan-300/90 font-medium">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+              </svg>
+              SoFi Bank, N.A. • OCC-Regulated National Bank
+            </span>
+            <span class="hidden sm:inline text-slate-600">|</span>
+            <span>Institutional Stablecoin &amp; Payment Rail Analytics</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Refresh Data + Global Chain Filter Pills -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <!-- Interactive Refresh Data Button -->
+        <button
+          id="refresh-btn"
+          onclick="handleRefreshData()"
+          class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 text-xs font-semibold border border-slate-700/80 transition-all active:scale-95"
+        >
+          <svg id="refresh-icon" class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="refresh-label">Refresh Data</span>
+        </button>
+
+        <!-- Global Interactive Chain Filter Pills -->
+        <div id="chain-filter-group" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-obsidian/80 border border-slate-800">
+          <button data-chain="all" class="chain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            All Chains
+          </button>
+          <button data-chain="solana" class="chain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span>Solana
+          </button>
+          <button data-chain="ethereum" class="chain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+            <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 mr-1.5"></span>Ethereum
+          </button>
+          <button data-chain="polygon" class="chain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+            <span class="inline-block w-2 h-2 rounded-full bg-violet-400 mr-1.5"></span>Polygon
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOP-LEVEL VIEW SWITCHER -->
+    <nav aria-label="Dashboard Views" class="flex flex-wrap items-center justify-between gap-3">
+      <div id="view-switcher" class="inline-flex items-center p-1.5 rounded-2xl glass-card border border-slate-800/90">
+        <button data-view="overview" class="view-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+          </svg>
+          Overview &amp; Usage
+        </button>
+        <button data-view="volatility" class="view-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+          </svg>
+          Volatility &amp; Flight-to-Safety
+          <span class="px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">Dec 4–5 Stress</span>
+        </button>
+        <button data-view="arbitrage" class="view-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+          </svg>
+          Arbitrage vs. Organic Volume
+          <span class="px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Forensics</span>
+        </button>
+        <button data-view="research" class="view-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent flex items-center gap-2">
+          <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+          </svg>
+          Counterparty &amp; Flow Forensics
+          <span class="px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">Obchakevich</span>
+        </button>
+      </div>
+      <div class="text-xs text-slate-400 hidden md:flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Dec 7 Solana Mint: <strong class="font-mono text-emerald-300">+300M SOFID</strong> (+118% 30D)</span>
+      </div>
+    </nav>
+
+    <!-- ==================== VIEW 1: OVERVIEW & USAGE ==================== -->
+    <div id="view-overview" class="space-y-6">
+
+    <!-- SECTION 1: TOP KPI ROW (5 CARDS) -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- KPI 1: Circulating Supply / Market Cap -->
+      <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Supply / Mkt Cap</span>
+          <span id="kpi-mcap-badge" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">+118.0% 30D</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-mcap-value" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-white">$706.18M</div>
+          <p id="kpi-mcap-sub" class="mt-1 text-xs text-slate-400">DefiLlama: $705.76M • Dec 7 +300M SOL</p>
+        </div>
+      </div>
+
+      <!-- KPI 2: 24h Trading Volume -->
+      <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">24h Volume</span>
+          <span id="kpi-vol-ratio" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-violet-500/10 text-violet-300 border border-violet-500/20">20.6% Vol/MCap</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-vol-value" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-white">$145.17M</div>
+          <p id="kpi-vol-sub" class="mt-1 text-xs text-slate-400">Bullish + Kraken + OTC (Coinbase)</p>
+        </div>
+      </div>
+
+      <!-- KPI 3: USD Peg Price -->
+      <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">USD Peg Price</span>
+          <span id="kpi-peg-dev" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">-0.06%</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-peg-value" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-white">$0.9994</div>
+          <p id="kpi-peg-sub" class="mt-1 text-xs text-slate-400">ATH $1.0000 • ATL $0.9922 (Sep 25)</p>
+        </div>
+      </div>
+
+      <!-- KPI 4: Active Settlement Rails -->
+      <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Settlement Rails</span>
+          <span id="kpi-net-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">3 Live</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-net-value" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-white">3 Chains</div>
+          <p id="kpi-net-sub" class="mt-1 text-xs text-slate-400">SOL 85.8% • ETH 14.2% • POL &lt;0.1%</p>
+        </div>
+      </div>
+
+      <!-- KPI 5: Card Settlement Pipeline -->
+      <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Card Pipeline</span>
+          <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20">Mastercard</span>
+        </div>
+        <div class="mt-3">
+          <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-white">$25B+</div>
+          <p class="mt-1 text-xs text-slate-400">Annualized debit/credit • Live Sep 22</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE SUPPLY, VOLUME & PEG HISTORY CHART -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Supply Growth, Settlement Volume &amp; Peg History</h2>
+          <p id="chart-subtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Circulating Supply ($M) • All Chains • Timeframe: YTD (2026)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Metric Toggle -->
+          <div id="metric-toggle-group" class="inline-flex items-center p-1 rounded-xl bg-obsidian/90 border border-slate-800">
+            <button data-metric="supply" class="metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white">
+              Circulating Supply ($M)
+            </button>
+            <button data-metric="volume" class="metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+              24h / Weekly Vol ($M)
+            </button>
+            <button data-metric="peg" class="metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+              Peg Price ($)
+            </button>
+          </div>
+
+          <!-- Timeframe Toggle -->
+          <div id="timeframe-toggle-group" class="inline-flex items-center p-1 rounded-xl bg-obsidian/90 border border-slate-800">
+            <button data-tf="30D" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all text-slate-400 hover:text-white">
+              30D
+            </button>
+            <button data-tf="90D" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all text-slate-400 hover:text-white">
+              90D
+            </button>
+            <button data-tf="YTD" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              YTD
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Chart Canvas -->
+      <div class="relative w-full h-[300px] sm:h-[340px]">
+        <canvas id="mainHistoryChart"></canvas>
+      </div>
+
+      <!-- 2026 Catalyst Milestones Strip -->
+      <div class="pt-3 border-t border-slate-800/80 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">2026 Growth Catalyst Milestones (Click to highlight)</span>
+          <span id="milestone-active-detail" class="text-xs text-emerald-300 font-medium">
+            Select a catalyst below to inspect its impact on supply &amp; volume
+          </span>
+        </div>
+        <div id="milestones-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: USAGE BREAKDOWN CENTERPIECE -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-xl font-bold text-white">How SOFID Is Being Used</h2>
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Estimated On-Chain &amp; Venue Attribution
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+            Modeled attribution grounded in 2026 live commercial flows across CEX market making, Mastercard settlement, B2B treasury, Two-Tier SoFi Earn, and Polygon Open Money Stack.
+          </p>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="flex flex-col sm:items-end gap-2">
+          <div id="usage-mode-group" class="inline-flex items-center p-1 rounded-xl bg-obsidian/90 border border-slate-800 self-start lg:self-end">
+            <button data-mode="volume" class="usage-mode-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Volume Share (%)
+            </button>
+            <button data-mode="supply" class="usage-mode-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+              Supply Allocation (%)
+            </button>
+          </div>
+          <span class="text-[11px] text-slate-500">
+            Click any doughnut slice or category row to inspect mechanism &amp; velocity profile.
+          </span>
+        </div>
+      </div>
+
+      <!-- 3-Column Interactive Grid: Doughnut | Clickable List | Contextual Flow Detail Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Doughnut Chart -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-obsidian/60 border border-slate-800/80">
+          <div class="relative w-full max-w-[270px] h-[270px] flex items-center justify-center">
+            <canvas id="usageDoughnutChart"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
+              <span id="doughnut-center-label" class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">24h Volume</span>
+              <span id="doughnut-center-value" class="text-2xl font-bold font-mono tabular-nums text-white mt-0.5">$296.46M</span>
+              <span id="doughnut-center-sub" class="text-[11px] text-emerald-400 mt-0.5">All Chains</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3 text-center">Interactive attribution • Updates with chain filter</p>
+        </div>
+
+        <!-- Middle: Clickable Use-Case List -->
+        <div id="use-case-list" class="lg:col-span-5 space-y-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Right: Contextual Flow Detail Card -->
+        <div id="use-case-detail" class="lg:col-span-3 rounded-2xl bg-gradient-to-b from-slate-900/90 to-obsidian/90 border border-slate-700/70 p-5 space-y-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MULTI-CHAIN & VERIFIED CONTRACTS PANEL -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Multi-Chain Distribution & Comparison -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Multi-Chain Supply &amp; Settlement Rails</h2>
+            <p class="text-xs text-slate-400 mt-0.5">DefiLlama on-chain tracked supply ($706.18M) • Click a card to filter</p>
+          </div>
+          <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700">
+            Pipeline: Monad &amp; Tempo ($0)
+          </span>
+        </div>
+
+        <!-- Stacked Horizontal Distribution Bar -->
+        <div class="space-y-2">
+          <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
+            <div style="width: 85.8%" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full transition-all" title="Solana: 606.10M (85.8%)"></div>
+            <div style="width: 14.0%" class="bg-gradient-to-r from-cyan-500 to-cyan-400 h-full transition-all" title="Ethereum: 100.08M (14.2%)"></div>
+            <div style="width: 0.2%" class="bg-violet-400 h-full transition-all" title="Polygon: Early Rollout (<0.1%)"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
+            <span class="text-emerald-400">Solana 85.8% (606.10M)</span>
+            <span class="text-cyan-400">Ethereum 14.2% (100.08M)</span>
+            <span class="text-violet-400">Polygon &lt;0.1% (Early Rollout)</span>
+          </div>
+        </div>
+
+        <!-- Interactive Chain Comparison Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <!-- Solana -->
+          <div data-chain-card="solana" class="chain-summary-card cursor-pointer rounded-xl p-4 bg-obsidian/70 border border-slate-800 hover:border-emerald-500/40 transition-all flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Solana
+                </span>
+                <span class="text-[11px] font-mono text-emerald-400">+121.0% 30D</span>
+              </div>
+              <div class="mt-2.5 text-xl font-bold font-mono tabular-nums text-white">$606.10M</div>
+              <div class="text-[11px] font-medium text-emerald-300/90 mt-0.5">Enterprise Settlement Layer</div>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+              <span>Finality: ~400ms</span>
+              <span>Fee: &lt;$0.001</span>
+            </div>
+          </div>
+
+          <!-- Ethereum -->
+          <div data-chain-card="ethereum" class="chain-summary-card cursor-pointer rounded-xl p-4 bg-obsidian/70 border border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Ethereum
+                </span>
+                <span class="text-[11px] font-mono text-cyan-400">+99.85% 30D</span>
+              </div>
+              <div class="mt-2.5 text-xl font-bold font-mono tabular-nums text-white">$100.08M</div>
+              <div class="text-[11px] font-medium text-cyan-300/90 mt-0.5">Custody, Liquidity &amp; Composability</div>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+              <span>Finality: ~12m</span>
+              <span>Fee: ~$0.65</span>
+            </div>
+          </div>
+
+          <!-- Polygon -->
+          <div data-chain-card="polygon" class="chain-summary-card cursor-pointer rounded-xl p-4 bg-obsidian/70 border border-slate-800 hover:border-violet-500/40 transition-all flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>Polygon
+                </span>
+                <span class="text-[11px] font-mono text-violet-400">Nov 12 Launch</span>
+              </div>
+              <div class="mt-2.5 text-xl font-bold font-mono tabular-nums text-white">$19.10</div>
+              <div class="text-[11px] font-medium text-violet-300/90 mt-0.5">Open Money Stack Payments</div>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+              <span>Finality: ~2s</span>
+              <span>Fee: &lt;$0.01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Contracts Panel -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Verified Smart Contracts</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Official SoFiUSD (SOFID) token deployments &amp; settlement rails</p>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Ethereum Contract -->
+          <div class="rounded-xl p-3.5 bg-obsidian/70 border border-slate-800 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span class="text-xs font-semibold text-slate-200">Ethereum (ERC-20)</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-cyan-500/10 text-cyan-300">Verified</span>
+              </div>
+              <p class="mt-1 text-xs font-mono text-slate-400 truncate">0x0cb6d03b0ac88a463f67b7ad99f9f3ec4678092e</p>
+            </div>
+            <button
+              onclick="copyToClipboard('0x0cb6d03b0ac88a463f67b7ad99f9f3ec4678092e', 'Ethereum ERC-20 address copied')"
+              class="shrink-0 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center gap-1.5 border border-slate-700"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              Copy
+            </button>
+          </div>
+
+          <!-- Solana Contract -->
+          <div class="rounded-xl p-3.5 bg-obsidian/70 border border-slate-800 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-xs font-semibold text-slate-200">Solana (SPL Token)</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-emerald-500/10 text-emerald-300">85.8% Supply</span>
+              </div>
+              <p class="mt-1 text-xs font-mono text-slate-400 truncate">Solana SPL • Enterprise Settlement Mint</p>
+            </div>
+            <button
+              onclick="copyToClipboard('SoFiUSD (SOFID) Solana SPL Enterprise Settlement Mint', 'Solana SPL label copied')"
+              class="shrink-0 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center gap-1.5 border border-slate-700"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              Copy
+            </button>
+          </div>
+
+          <!-- Polygon PoS Contract -->
+          <div class="rounded-xl p-3.5 bg-obsidian/70 border border-slate-800 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                <span class="text-xs font-semibold text-slate-200">Polygon PoS</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-violet-500/10 text-violet-300">Early Rollout</span>
+              </div>
+              <p class="mt-1 text-xs font-mono text-slate-400 truncate">Open Money Stack • Retail &amp; Merchant Rail</p>
+            </div>
+            <button
+              onclick="copyToClipboard('SoFiUSD (SOFID) Polygon PoS Open Money Stack Rail', 'Polygon PoS label copied')"
+              class="shrink-0 px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center gap-1.5 border border-slate-700"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CEX MARKETS & REGULATORY TRUST -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Active Exchange Markets Table -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Active Exchange Markets</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Primary centralized exchange liquidity &amp; institutional venues</p>
+          </div>
+          <span class="px-2.5 py-1 text-xs font-mono tabular-nums rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700">
+            24h Global Vol: $145.17M
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-3 pr-4">Venue</th>
+                <th class="py-3 px-4">Pairs / Role</th>
+                <th class="py-3 px-4 text-right">Price</th>
+                <th class="py-3 pl-4 text-right">24h Volume</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-sm">
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 pr-4 font-semibold text-white">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Bullish
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-mono text-xs text-slate-200">SOFID / USDC &amp; Majors</div>
+                  <div class="text-[11px] text-slate-400">Primary Institutional Hybrid AMM/CLOB</div>
+                </td>
+                <td class="py-3.5 px-4 text-right font-mono tabular-nums text-slate-200">$0.9995</td>
+                <td class="py-3.5 pl-4 text-right font-mono tabular-nums font-semibold text-emerald-400">$104.20M</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 pr-4 font-semibold text-white">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-violet-400"></span>Kraken / Payward
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-mono text-xs text-slate-200">SOFID/USD, SOFID/USDC, USDT</div>
+                  <div class="text-[11px] text-slate-400">Kraken Prime Liquidity &amp; SoFi Exchange Network</div>
+                </td>
+                <td class="py-3.5 px-4 text-right font-mono tabular-nums text-slate-200">$0.9997</td>
+                <td class="py-3.5 pl-4 text-right font-mono tabular-nums font-semibold text-white">$21.85M</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 pr-4 font-semibold text-white">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>Secondary Venues
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-mono text-xs text-slate-200">OTC Desks &amp; Institutional RFQ</div>
+                  <div class="text-[11px] text-slate-400">Wintermute, Cumberland, Galaxy RFQ</div>
+                </td>
+                <td class="py-3.5 px-4 text-right font-mono tabular-nums text-slate-200">$0.9994</td>
+                <td class="py-3.5 pl-4 text-right font-mono tabular-nums font-semibold text-slate-300">$19.12M</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Regulatory & Reserve Trust Card -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-white">Regulatory &amp; Reserve Trust</h2>
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              1:1 USD Cash
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl p-3.5 bg-obsidian/70 border border-slate-800">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Issuer &amp; Charter</div>
+              <div class="mt-1 text-sm font-semibold text-white">SoFi Bank, N.A.</div>
+              <div class="text-xs text-cyan-300/90 mt-0.5">OCC-Regulated • GENIUS Jan 18</div>
+            </div>
+
+            <div class="rounded-xl p-3.5 bg-obsidian/70 border border-slate-800">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Attestations</div>
+              <div class="mt-1 text-sm font-semibold text-white">Independent U.S. CPA</div>
+              <div class="text-xs text-emerald-400 mt-0.5">Monthly (Through Oct 2026)</div>
+            </div>
+          </div>
+
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li class="flex items-start gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+              <span>1:1 USD reserves held primarily in cash at <strong>SoFi Bank's Federal Reserve master account</strong> for zero-credit-risk liquidity.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>
+              <span>Two-Tier Dollar architecture bridges SOFID 1:1 with <strong>SoFi Earn (SOFIE)</strong> for 17M+ retail members.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Explicit Non-FDIC Disclosure -->
+        <div class="rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+          </svg>
+          <p class="text-[11px] leading-relaxed text-amber-200/90">
+            <strong class="text-amber-300">Payment Stablecoin Disclosure:</strong> SoFiUSD (SOFID) is a USD-backed payment stablecoin issued by SoFi Bank, N.A. and is <strong>not FDIC or SIPC insured</strong>. By contrast, <strong>SoFi Earn (4.40% APY)</strong> is an FDIC-eligible tokenized deposit product.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    </div> <!-- END VIEW 1: OVERVIEW & USAGE -->
+
+    <!-- ==================== VIEW 2: VOLATILITY & FLIGHT-TO-SAFETY ==================== -->
+    <div id="view-volatility" class="hidden space-y-6">
+
+      <!-- 1. STRESS-REGIME FILTER BAR -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-bold text-white">Crypto Volatility &amp; Flight-to-Safety Attribution</h2>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              DVOL vs. Directional Flow
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Isolates actual rotation out of volatile crypto assets into SOFID using CEX Taker CVD, peg premium spreads, and primary mint lags.
+          </p>
+        </div>
+
+        <!-- Regime Filter Pills -->
+        <div id="regime-filter-group" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-obsidian/90 border border-slate-800">
+          <button data-regime="all_30d" class="regime-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+            All Days (30D)
+          </button>
+          <button data-regime="high_vol" class="regime-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+            High Vol Regime (DVOL &gt; 80)
+          </button>
+          <button data-regime="dec_stress" class="regime-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-rose-500/20 text-rose-300 border border-rose-500/40">
+            Dec 4–5 Stress Event (Hourly)
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. FOUR FLIGHT-TO-SAFETY KPI CARDS -->
+      <section aria-label="Flight-to-Safety KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Regime Correlation (r) -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Regime Correlation (r)</span>
+            <span id="vol-kpi-pval" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">p &lt; 0.001</span>
+          </div>
+          <div class="mt-3">
+            <div id="vol-kpi-r" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">r = 0.89</div>
+            <p id="vol-kpi-r-sub" class="mt-1 text-xs text-slate-400">BTC DVOL vs. SOFID Net Inflows</p>
+          </div>
+        </div>
+
+        <!-- KPI 2: Net Taker CVD (CEX) -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Net Taker CVD (CEX)</span>
+            <span id="vol-kpi-cvd-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Buy-Side</span>
+          </div>
+          <div class="mt-3">
+            <div id="vol-kpi-cvd" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-emerald-400">+$28.6M</div>
+            <p id="vol-kpi-cvd-sub" class="mt-1 text-xs text-slate-400">Kraken &amp; Bullish SOFID pairs</p>
+          </div>
+        </div>
+
+        <!-- KPI 3: Peak Peg Premium -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Peak Peg Premium</span>
+            <span id="vol-kpi-peg-badge" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">$1.0008</span>
+          </div>
+          <div class="mt-3">
+            <div id="vol-kpi-peg" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">+8 bps</div>
+            <p id="vol-kpi-peg-sub" class="mt-1 text-xs text-slate-400">SOFID/USDT vs. -6 bps normal</p>
+          </div>
+        </div>
+
+        <!-- KPI 4: Primary Net Mint Lag -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Primary Net Mint Lag</span>
+            <span id="vol-kpi-lag-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">ETH + SOL</span>
+          </div>
+          <div class="mt-3">
+            <div id="vol-kpi-lag" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">+6.5h</div>
+            <p id="vol-kpi-lag-sub" class="mt-1 text-xs text-slate-400">Median lag from DVOL spike to mint</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DUAL-AXIS INTERACTIVE CHART -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-semibold text-white">BTC Implied Volatility (DVOL) vs. SOFID Directional Flow</h3>
+            <p id="vol-chart-subtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Dec 4–5 Stress Event (Hourly) • Left: BTC DVOL (Peak 116.4) • Right: SOFID Net Flow ($M)
+            </p>
+          </div>
+
+          <!-- Right-Axis Metric Selector -->
+          <div id="vol-metric-group" class="inline-flex flex-wrap items-center p-1 rounded-xl bg-obsidian/90 border border-slate-800">
+            <button data-vol-metric="netflow" class="vol-metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white">
+              SOFID Net Flow ($M)
+            </button>
+            <button data-vol-metric="spread" class="vol-metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+              SOFID/USDT Spread (bps)
+            </button>
+            <button data-vol-metric="drawdown" class="vol-metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+              BTC Drawdown (%)
+            </button>
+          </div>
+        </div>
+
+        <!-- Stress Zone Callout Banner -->
+        <div class="rounded-xl px-4 py-2.5 bg-rose-500/10 border border-rose-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-rose-200">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+            <span><strong>Stress Zone Highlight:</strong> Dec 4–5 sell-off drove BTC toward <strong>$41,600</strong> ($3B–$8B liquidations) and spiked Deribit DVOL to <strong>116.4</strong> (vs. ~42 annual avg).</span>
+          </div>
+          <span class="font-mono text-amber-300">1M Put Skew: 29.3%</span>
+        </div>
+
+        <div class="relative w-full h-[320px] sm:h-[360px]">
+          <canvas id="volDualChart"></canvas>
+        </div>
+      </section>
+
+      <!-- 4 & 5. FLOW ATTRIBUTION BREAKDOWN + LEAD-LAG EVENT STUDY -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 4. Flow Attribution Breakdown -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-lg font-semibold text-white">Inflow Source Attribution</h3>
+              <span id="attr-regime-badge" class="px-2.5 py-0.5 text-[11px] font-mono rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">Dec 4–5 Stress</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Strip out off-chain Bullish AMM churn and cross-venue basis arbitrage from headline 24h volume ($145.17M) using live microstructure thresholds.
+            </p>
+          </div>
+
+          <!-- Horizontal Stacked Bar -->
+          <div class="space-y-2">
+            <div id="attr-stacked-bar" class="w-full h-5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Breakdown Rows -->
+          <div id="attr-rows" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Insight Box -->
+          <div class="rounded-xl p-3.5 bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200/90 leading-relaxed">
+            <strong class="text-emerald-300">Key Finding:</strong> <span id="attr-insight-text">During the Dec 4–5 sell-off, direct <strong>Crypto Risk Exit (BTC/ETH/SOL → SOFID)</strong> surged to 48% of inflows—nearly 3x its calm-day baseline (16%).</span>
+          </div>
+        </div>
+
+        <!-- 5. Lead-Lag Event Study Timeline (t+0h to t+48h) -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-semibold text-white">Lead-Lag Event Study (t+0h to t+48h)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Dec 4–5, 2026 stress transmission: volatility shock → CEX/DEX taker buys → peg premium → primary mints.
+              </p>
+            </div>
+            <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700">
+              Granger Causality: Vol → SOFID
+            </span>
+          </div>
+
+          <div class="relative w-full h-[220px]">
+            <canvas id="leadLagChart"></canvas>
+          </div>
+
+          <!-- 5 Stage Timeline Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 pt-2 border-t border-slate-800/80">
+            <div class="rounded-xl p-2.5 bg-obsidian/70 border border-rose-500/30">
+              <div class="text-[11px] font-mono font-bold text-rose-400">t+0h</div>
+              <div class="text-xs font-semibold text-white mt-0.5">Volatility Shock</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">BTC drops to $41.6K; DVOL hits 116.4.</p>
+            </div>
+            <div class="rounded-xl p-2.5 bg-obsidian/70 border border-cyan-500/30">
+              <div class="text-[11px] font-mono font-bold text-cyan-400">t+2h</div>
+              <div class="text-xs font-semibold text-white mt-0.5">Taker CVD Surge</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">DEX swaps &amp; CEX buy-side CVD spike.</p>
+            </div>
+            <div class="rounded-xl p-2.5 bg-obsidian/70 border border-amber-500/30">
+              <div class="text-[11px] font-mono font-bold text-amber-400">t+6h</div>
+              <div class="text-xs font-semibold text-white mt-0.5">Peg Premium</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">SOFID/USDT trades at +8 bps ($1.0008).</p>
+            </div>
+            <div class="rounded-xl p-2.5 bg-obsidian/70 border border-emerald-500/30">
+              <div class="text-[11px] font-mono font-bold text-emerald-400">t+12h–24h</div>
+              <div class="text-xs font-semibold text-white mt-0.5">Primary Mints</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">MMs mint on ETH &amp; SOL to refill books.</p>
+            </div>
+            <div class="rounded-xl p-2.5 bg-obsidian/70 border border-slate-700">
+              <div class="text-[11px] font-mono font-bold text-slate-300">t+48h</div>
+              <div class="text-xs font-semibold text-white mt-0.5">Normalization</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Spread reverts to $0.9994; supply sticks.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div> <!-- END VIEW 2: VOLATILITY & FLIGHT-TO-SAFETY -->
+
+    <!-- ==================== VIEW 3: ARBITRAGE VS. ORGANIC VOLUME ==================== -->
+    <div id="view-arbitrage" class="hidden space-y-6">
+
+      <!-- 1. INTERACTIVE ARBITRAGE FILTER CONTROLS & PRESETS -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-lg font-bold text-white">Arbitrage vs. Organic Volume Estimator</h2>
+              <span class="px-2.5 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                Live Threshold Engine
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Strip out off-chain Bullish AMM churn and cross-venue basis arbitrage from headline 24h volume ($296.46M) using live microstructure thresholds.
+            </p>
+          </div>
+
+          <!-- Threshold Presets -->
+          <div id="arb-preset-group" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-obsidian/90 border border-slate-800">
+            <button data-preset="strict" class="arb-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+              Strict Institutional
+            </button>
+            <button data-preset="baseline" class="arb-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+              Baseline Model
+            </button>
+            <button data-preset="conservative" class="arb-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+              Conservative
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Interactive Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-800/80">
+          <!-- Slider 1: Depth-to-Volume Turnover Cap -->
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="slider-turnover" class="font-semibold text-slate-200">Depth-to-Volume Turnover Cap</label>
+              <span id="val-turnover" class="font-mono font-bold text-cyan-300 tabular-nums">150x</span>
+            </div>
+            <input id="slider-turnover" type="range" min="50" max="500" step="10" value="150" class="w-full accent-cyan-400 cursor-pointer" />
+            <p class="text-[11px] text-slate-400">Flags pairs exceeding this daily ±2% depth turnover as AMM/arb churn.</p>
+          </div>
+
+          <!-- Slider 2: Net CVD / Gross Volume Ratio -->
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="slider-cvd" class="font-semibold text-slate-200">Net CVD / Gross Vol Threshold</label>
+              <span id="val-cvd" class="font-mono font-bold text-amber-300 tabular-nums">&lt; 4.0%</span>
+            </div>
+            <input id="slider-cvd" type="range" min="1" max="15" step="0.5" value="4" class="w-full accent-amber-400 cursor-pointer" />
+            <p class="text-[11px] text-slate-400">Pairs with net directional CVD below this ratio are classified as two-sided MM churn.</p>
+          </div>
+
+          <!-- Slider 3: Venue Spread Basis Alert -->
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="slider-basis" class="font-semibold text-slate-200">Venue Spread Basis Alert</label>
+              <span id="val-basis" class="font-mono font-bold text-rose-300 tabular-nums">&ge; 5.0 bps</span>
+            </div>
+            <input id="slider-basis" type="range" min="2" max="20" step="0.5" value="5" class="w-full accent-rose-400 cursor-pointer" />
+            <p class="text-[11px] text-slate-400">Bullish vs. Kraken basis spread required to trigger cross-exchange arb alert.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FOUR DYNAMIC ARBITRAGE KPI CARDS -->
+      <section aria-label="Arbitrage vs Organic KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Headline 24h Volume -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Headline 24h Volume</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-slate-800 text-slate-300 border border-slate-700">100.0%</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">$145.17M</div>
+            <p class="mt-1 text-xs text-slate-400">Reported global CEX + OTC volume</p>
+          </div>
+        </div>
+
+        <!-- KPI 2: Estimated Arbitrage & MM Churn -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-rose-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Est. Arb &amp; MM Churn</span>
+            <span id="arb-kpi-churn-pct" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">81.0%</span>
+          </div>
+          <div class="mt-3">
+            <div id="arb-kpi-churn-val" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-rose-400">$240.10M</div>
+            <p class="mt-1 text-xs text-slate-400">Stripped across 3 active arb corridors</p>
+          </div>
+        </div>
+
+        <!-- KPI 3: Adjusted Organic Volume -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-emerald-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Adjusted Organic Vol</span>
+            <span id="arb-kpi-org-pct" class="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">19.0%</span>
+          </div>
+          <div class="mt-3">
+            <div id="arb-kpi-org-val" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-emerald-400">$56.36M</div>
+            <p class="mt-1 text-xs text-slate-400">Settlement, card/treasury &amp; directional</p>
+          </div>
+        </div>
+
+        <!-- KPI 4: Live Bullish-Kraken Basis Spread -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Bullish–Kraken Basis</span>
+            <span id="arb-kpi-basis-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">ARB ACTIVE</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-amber-300">9.0 bps</div>
+            <p class="mt-1 text-xs text-slate-400">Bullish $0.9990 vs. Kraken $0.9999</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. WATERFALL CHART: HEADLINE VOLUME STRIPPED DOWN TO ORGANIC -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Volume Strip-Down Waterfall: Headline to Adjusted Organic ($M)</h3>
+            <p id="arb-waterfall-sub" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Baseline Model • Deducts Bullish Peg/Mint Arb, Hybrid-AMM Triangular Arb &amp; Cross-Exchange Basis Arb
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono">
+            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-slate-500"></span>Headline</span>
+            <span class="flex items-center gap-1.5 text-rose-300"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Arb Deduction</span>
+            <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Organic</span>
+          </div>
+        </div>
+
+        <div class="relative w-full h-[300px] sm:h-[340px]">
+          <canvas id="arbWaterfallChart"></canvas>
+        </div>
+      </section>
+
+      <!-- 4. INTERACTIVE VENUE & PAIR FORENSICS TABLE -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Venue &amp; Pair Microstructure Forensics</h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Live Arb Probability badges and Estimated Organic Shares update dynamically with your threshold sliders above.
+            </p>
+          </div>
+          <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700">
+            DefiLlama On-Chain DEX Vol: $0.00M
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-3 pr-4">Venue / Pair</th>
+                <th class="py-3 px-3 text-right">24h Volume</th>
+                <th class="py-3 px-3 text-right">±2% Depth</th>
+                <th class="py-3 px-3 text-right">Turnover</th>
+                <th class="py-3 px-3 text-right">Net CVD %</th>
+                <th class="py-3 px-3 text-center">Arb Probability</th>
+                <th class="py-3 pl-3 text-right">Est. Organic Share</th>
+              </tr>
+            </thead>
+            <tbody id="arb-forensics-tbody" class="divide-y divide-slate-800/70 text-sm">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. SMOKING-GUN DIAGNOSTICS PANEL -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="text-lg font-semibold text-white">Smoking-Gun Arbitrage Diagnostics</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Four quantitative microstructure signals separating automated arb churn from real institutional settlement.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-rose-500/25 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-rose-400">SIGNAL 01</span>
+              <span class="text-[11px] font-mono text-slate-400">~1,390x / day</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white">Depth-to-Volume Turnover</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Bullish <span class="font-mono text-slate-300">SOFID/USDC</span> holds ~$115K ±2% depth per side yet prints $159.86M/day—recycling top-of-book liquidity over 1,300 times daily via automated AMM bots.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-amber-500/25 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-amber-400">SIGNAL 02</span>
+              <span class="text-[11px] font-mono text-slate-400">1.8% Net CVD</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white">Gross Vol vs. Near-Zero CVD</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              When a pair prints $150M+ in gross volume while <span class="font-mono text-slate-300">Taker Buy − Taker Sell</span> stays near zero (&lt;4%), flow is two-sided market-maker rebalancing rather than directional demand.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-cyan-500/25 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-cyan-400">SIGNAL 03</span>
+              <span class="text-[11px] font-mono text-slate-400">Sub-Second Sync</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white">Sub-Second AMM Co-Movement</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              1-second ticks across Bullish <span class="font-mono text-slate-300">BTC/SOFID</span>, <span class="font-mono text-slate-300">ETH/SOFID</span>, and <span class="font-mono text-slate-300">SOL/SOFID</span> fire simultaneously on BTC micro-moves—confirming triangular routing loops.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-obsidian/70 border border-violet-500/25 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-violet-400">SIGNAL 04</span>
+              <span class="text-[11px] font-mono text-slate-400">$0 DEX Vol</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white">Off-Chain vs. On-Chain Silence</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Nearly $300M trades off-chain daily while Ethereum/Solana primary mint/burn events (<span class="font-mono text-slate-300">0x000...000</span>) and public DEX pools remain quiet—proving internal exchange churn.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div> <!-- END VIEW 3: ARBITRAGE VS. ORGANIC VOLUME -->
+
+    <!-- ==================== VIEW 4: COUNTERPARTY & FLOW FORENSICS (OBCHAKEVICH BANK-WALLET FRAMEWORK) ==================== -->
+    <div id="view-research" class="hidden space-y-6">
+
+      <!-- 1. RESEARCH HEADER BANNER -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-lg font-bold text-white">Counterparty &amp; Flow Forensics (Bank-Wallet Methodology)</h2>
+            <span class="px-2.5 py-0.5 text-[11px] font-mono rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">
+              Modeled on @obchakevich_ Erebor Bank Study
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+            Evaluates whether SOFID bank-wallet flows are driven by crypto trading firms (Silvergate/Signature-style dollar ↔ stablecoin ramps &amp; arb) or genuine long-tail B2B/supplier payments. Inflows counted once; internal wallet transfers excluded.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono shrink-0">
+          <span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            Window: Feb – Nov 2026 (Excl. Incomplete Dec)
+          </span>
+        </div>
+      </section>
+
+      <!-- 2. FOUR BANK-FORENSICS KPI CARDS -->
+      <section aria-label="Counterparty Forensics KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: 10-Month Inflows (No Double-Counting) -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-emerald-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">10-Mo Inflows (Net)</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">No Double-Count</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">$18.42B</div>
+            <p class="mt-1 text-xs text-slate-400">SOL $11.24B • ETH $7.16B • POL $0.02B</p>
+          </div>
+        </div>
+
+        <!-- KPI 2: Crypto Trading Firms Share -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-rose-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Crypto Trading Firms</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">CEX + OTC</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-rose-400">54% In / 59% Out</div>
+            <p class="mt-1 text-xs text-slate-400">vs. Erebor Bank: 58% In / 62% Out</p>
+          </div>
+        </div>
+
+        <!-- KPI 3: Whale Transfer Concentration ($1M+) -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-amber-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">$1M+ Transfer Vol</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">18% of Count</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-amber-300">91.4%</div>
+            <p class="mt-1 text-xs text-slate-400">vs. Erebor Bank: 96% ($1M+ transfers)</p>
+          </div>
+        </div>
+
+        <!-- KPI 4: Long-Tail Payouts (<$50M Recipients) -->
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between border-cyan-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Long-Tail (&lt;$50M)</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">612 Addrs (Nov)</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-cyan-300">$312M / mo</div>
+            <p class="mt-1 text-xs text-slate-400">~11–14% of turnover (vs. Erebor 6–9%)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ROW 1 CHARTS: MONTHLY VOLUME BY CHAIN + LABELED COUNTERPARTY FLOWS -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 1: Monthly Stablecoin Volume by Chain (Inflows Only) -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-white">Monthly SOFID Inflows by Chain ($B)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Feb – Nov 2026 • Inflows only (internal custodian transfers excluded)</p>
+            </div>
+            <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+              Peak: Nov ($3.18B)
+            </span>
+          </div>
+          <div class="relative w-full h-[300px]">
+            <canvas id="researchChainChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Stablecoin Flows by Labeled Counterparty (Sent vs. Received) -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-white">Flows by Labeled Counterparty ($B)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Sent to SoFi wallets (Inflows) vs. Received from wallets (Outflows)</p>
+            </div>
+            <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700">
+              Feb – Dec 17, 2026
+            </span>
+          </div>
+          <div class="relative w-full h-[300px]">
+            <canvas id="researchCounterpartyChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ROW 2 CHARTS: MONTHLY BY COUNTERPARTY TYPE (TOGGLEABLE) + OUTGOING SIZE DISTRIBUTION -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 3: Monthly Inflows / Outflows by Counterparty Type -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-white">Monthly Flows by Counterparty Type ($B)</h3>
+              <p id="research-type-sub" class="text-xs text-slate-400 mt-0.5">
+                Monthly Inflows • 5-bucket Obchakevich classification (Dec excluded as incomplete)
+              </p>
+            </div>
+            <!-- Inflows / Outflows Toggle -->
+            <div id="research-flow-toggle" class="inline-flex items-center p-1 rounded-xl bg-obsidian/90 border border-slate-800 self-start">
+              <button data-flow="inflows" class="research-flow-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-violet-500/20 text-violet-300 border border-violet-500/40">
+                Monthly Inflows
+              </button>
+              <button data-flow="outflows" class="research-flow-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+                Monthly Outflows
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full h-[300px]">
+            <canvas id="researchTypeChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Outgoing Transfers by Size (Share of Count vs. Share of Volume) -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-semibold text-white">Outgoing Transfers by Size (%)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Share of transfer count vs. share of USD volume (Excl. &lt;$1 &amp; internal)</p>
+          </div>
+          <div class="relative w-full h-[300px]">
+            <canvas id="researchSizeChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ROW 3: LONG-TAIL PAYOUTS (<$50M RECIPIENTS) + EXECUTIVE DIAGNOSTICS -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 5: Monthly Outflows to Long-Tail Recipients (<$50M total) -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-white">Long-Tail Outflows (&lt;$50M Recipients) &amp; Address Count</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Bars: Monthly payouts ($M) to smaller recipients • Line: Distinct recipient addresses</p>
+            </div>
+            <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+              Nov: $312M • 612 Addrs
+            </span>
+          </div>
+          <div class="relative w-full h-[270px]">
+            <canvas id="researchLongTailChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Key Takeaways modeled on Obchakevich's Erebor Bank Findings -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base sm:text-lg font-semibold text-white">Key Forensic Takeaways</h3>
+
+            <div class="rounded-xl p-3.5 bg-obsidian/70 border border-rose-500/25 space-y-1">
+              <div class="text-[11px] font-mono font-bold text-rose-400">01 • SILVERGATE / SIGNATURE PARALLEL</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Just like Erebor Bank (where Coinbase + OTC desks drive 58–62% of volume), <strong>54%–59%</strong> of SOFID’s flow still comes from Bullish, Kraken, Wintermute, Cumberland, and Galaxy Digital cycling dollars ↔ stablecoins.
+              </p>
+            </div>
+
+            <div class="rounded-xl p-3.5 bg-obsidian/70 border border-amber-500/25 space-y-1">
+              <div class="text-[11px] font-mono font-bold text-amber-400">02 • FEE-FREE ARB RISK LESSON</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Erebor had to curb <strong>Wintermute &amp; Galaxy Digital</strong> in Sep 2026 after they arbed its fee-free 1:1 ramp (Galaxy fell from $675M in Jul to $150M in Aug). SOFID faces the exact same dynamic on Bullish’s 0-bps maker books.
+              </p>
+            </div>
+
+            <div class="rounded-xl p-3.5 bg-obsidian/70 border border-emerald-500/25 space-y-1">
+              <div class="text-[11px] font-mono font-bold text-emerald-400">03 • WHERE SOFID DIFFERENTIATES</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                While Erebor’s long-tail payouts dropped from $216M (407 addrs) in Oct to $67M (205 addrs) in Nov, SOFID’s <strong>Mastercard $25B rail</strong> and <strong>17M+ retail app</strong> provide a sticky non-trader distribution wedge.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SIDE-BY-SIDE BENCHMARK: SOFIUSD (SOFID) VS. EREBOR BANK (OBCHAKEVICH DEC 2026) -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Bank-Rail Stablecoin Benchmark: SoFiUSD (SOFID) vs. Erebor Bank</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Comparing SoFi Bank’s native stablecoin against Obchakevich Research’s Dec 18, 2026 Erebor Bank forensics</p>
+          </div>
+          <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700">
+            Source: Obchakevich Research &amp; On-Chain Telemetry
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-3 pr-4">Forensic Dimension</th>
+                <th class="py-3 px-4">Erebor Bank (USDC / USDT)</th>
+                <th class="py-3 pl-4">SoFi Bank / SoFiUSD (SOFID)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-sm">
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">10-Mo Inflow Volume (Feb–Nov)</td>
+                <td class="py-3 px-4 font-mono text-xs text-slate-300">$14.8B ($14.0B ETH • $0.8B Base)</td>
+                <td class="py-3 pl-4 font-mono text-xs text-emerald-300 font-semibold">$18.42B ($11.24B SOL • $7.16B ETH • $0.02B POL)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">Dominant Settlement Chain</td>
+                <td class="py-3 px-4 text-xs text-slate-300">Ethereum (94.6% of inflows)</td>
+                <td class="py-3 pl-4 text-xs text-emerald-300">Solana (61% inflows / 85.8% supply)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">Top Labeled Counterparty</td>
+                <td class="py-3 px-4 text-xs text-slate-300">Coinbase ($8.91B • 26% In / 30% Out)</td>
+                <td class="py-3 pl-4 text-xs text-cyan-300">Bullish ($8.40B) &amp; Kraken ($2.95B)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">Crypto Trading Firms Share</td>
+                <td class="py-3 px-4 font-mono text-xs text-rose-300">58% Inflows / 62% Outflows</td>
+                <td class="py-3 pl-4 font-mono text-xs text-amber-300">54% Inflows / 59% Outflows</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">$1M+ Transfer Volume Share</td>
+                <td class="py-3 px-4 font-mono text-xs text-slate-300">96% of volume (20% of tx count)</td>
+                <td class="py-3 pl-4 font-mono text-xs text-slate-200">91.4% of volume (18% of tx count)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">Long-Tail (&lt;$50M) Share</td>
+                <td class="py-3 px-4 text-xs text-slate-300">6–9% ($216M Oct → $67M / 205 addrs Nov)</td>
+                <td class="py-3 pl-4 text-xs text-emerald-300">11–14% ($312M / 612 addrs Nov; growing)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="py-3 pr-4 font-semibold text-slate-200">Fee-Free Arb Exposure</td>
+                <td class="py-3 px-4 text-xs text-slate-300">Wintermute &amp; Galaxy curbed in Sep 2026</td>
+                <td class="py-3 pl-4 text-xs text-amber-300">Active on Bullish 0-bps maker &amp; 1:1 ramp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Methodology Caveat Note (mirroring Page 6 of Obchakevich PDF) -->
+        <div class="rounded-xl p-3.5 bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-300">Methodology Caveats (Obchakevich Standard):</strong> Monthly chain totals count incoming transactions only to prevent double-counting, and exclude internal treasury/custodian wallet transfers. Flows routed through intermediary wallets are attributed to the labeled end of the chain; accounts held by the bank itself on CEXs (e.g., Bullish/Kraken) may partially represent internal liquidity rebalancing rather than external customer payments.
+        </div>
+      </section>
+
+    </div> <!-- END VIEW 4: COUNTERPARTY & FLOW FORENSICS -->
+
+    <!-- Footer -->
+    <footer class="pt-2 pb-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-800/60">
+      <span>SoFiUSD (SOFID) Institutional Analytics • Data as of December 18, 2026</span>
+      <span>Sources: DefiLlama, Coinbase, Milk Road, CoinDesk, Bullish, Kraken &amp; Obchakevich Research Benchmarks</span>
+    </footer>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. STATE & LIVE DEC 18, 2026 DATASET
+    // =========================================================================
+    const state = {
+      view: 'overview',    // 'overview' | 'volatility' | 'arbitrage' | 'research'
+      chain: 'all',        // 'all' | 'solana' | 'ethereum' | 'polygon'
+      timeframe: 'YTD',    // '30D' | '90D' | 'YTD'
+      metric: 'supply',    // 'supply' | 'volume' | 'peg'
+      usageMode: 'volume', // 'volume' | 'supply'
+      selectedUseCaseId: 'cex_liquidity',
+      selectedMilestoneIdx: null,
+      volRegime: 'dec_stress', // 'all_30d' | 'high_vol' | 'dec_stress'
+      volMetric: 'netflow',    // 'netflow' | 'spread' | 'drawdown'
+      arbPreset: 'baseline',   // 'strict' | 'baseline' | 'conservative' | 'custom'
+      arbTurnoverCap: 150,     // 50..500x
+      arbCvdThreshold: 4.0,    // 1..15%
+      arbBasisThreshold: 5.0,  // 2..20 bps
+      researchFlowDir: 'inflows', // 'inflows' | 'outflows'
+    };
+
+    const CHAIN_DATA = {
+      all: {
+        label: 'All Chains',
+        mcap: '$706.18M',
+        mcapNum: 706.18,
+        mcapBadge: '+118.0% 30D',
+        mcapSub: 'DefiLlama: $705.76M • Dec 7 +300M SOL',
+        volume24h: '$145.17M',
+        volumeNum: 145.17,
+        volRatio: '20.6% Vol/MCap',
+        volSub: 'Bullish + Kraken + OTC (Coinbase)',
+        peg: '$0.9994',
+        pegDev: '-0.06%',
+        pegSub: 'ATH $1.0000 • ATL $0.9922 (Sep 25)',
+        netValue: '3 Chains',
+        netBadge: '3 Live',
+        netSub: 'SOL 85.8% • ETH 14.2% • POL <0.1%',
+        color: '#10B981',
+      },
+      solana: {
+        label: 'Solana',
+        mcap: '$606.10M',
+        mcapNum: 606.10,
+        mcapBadge: '+121.0% 30D',
+        mcapSub: '85.8% of on-chain tracked supply',
+        volume24h: '$78.40M',
+        volumeNum: 78.40,
+        volRatio: '12.9% Vol/MCap',
+        volSub: 'Enterprise & Mastercard settlement',
+        peg: '$0.9994',
+        pegDev: '-0.06%',
+        pegSub: 'Finality ~400ms • Fee <$0.001',
+        netValue: 'Solana SPL',
+        netBadge: '85.8% Share',
+        netSub: 'Enterprise Settlement Layer',
+        color: '#10B981',
+      },
+      ethereum: {
+        label: 'Ethereum',
+        mcap: '$100.08M',
+        mcapNum: 100.08,
+        mcapBadge: '+99.85% 30D',
+        mcapSub: '14.2% of on-chain tracked supply',
+        volume24h: '$66.70M',
+        volumeNum: 66.70,
+        volRatio: '66.6% Vol/MCap',
+        volSub: 'Bullish & Kraken Prime CEX flows',
+        peg: '$0.9995',
+        pegDev: '-0.05%',
+        pegSub: 'Custody, Liquidity & Composability',
+        netValue: 'Ethereum',
+        netBadge: '14.2% Share',
+        netSub: 'ERC-20 Institutional Liquidity Hub',
+        color: '#06B6D4',
+      },
+      polygon: {
+        label: 'Polygon',
+        mcap: '$19.10',
+        mcapNum: 0.0000191,
+        mcapBadge: '+0.53% 30D',
+        mcapSub: 'Nov 12, 2026 Open Money Stack Launch',
+        volume24h: '$0.07M',
+        volumeNum: 0.07,
+        volRatio: 'Initial Phase',
+        volSub: '17M+ member retail/merchant rail',
+        peg: '$0.9994',
+        pegDev: '-0.06%',
+        pegSub: 'Finality ~2s • Fee <$0.01',
+        netValue: 'Polygon PoS',
+        netBadge: '<0.1% Share',
+        netSub: 'Open Money Stack Payments',
+        color: '#8B5CF6',
+      },
+    };
+
+    const MILESTONES = [
+      {
+        date: 'Apr 2, 2026',
+        shortTitle: 'Big Business & SOL Launch',
+        detail: 'Apr 2, 2026: Big Business Banking & Solana Launch with Galaxy, Wintermute, Cumberland, Fireblocks & BitGo.',
+        ytdIndex: 3,
+      },
+      {
+        date: 'May 27, 2026',
+        shortTitle: '15M+ Retail & Bullish CEX',
+        detail: 'May 27, 2026: Retail member access opens to 15M+ SoFi members alongside Bullish CEX partnership.',
+        ytdIndex: 4,
+      },
+      {
+        date: 'Sep 22, 2026',
+        shortTitle: 'Mastercard $25B Settlement',
+        detail: 'Sep 22, 2026: Mastercard $25B annualized debit/credit card program settlement goes live on SOFID.',
+        ytdIndex: 8,
+      },
+      {
+        date: 'Nov 12, 2026',
+        shortTitle: 'Polygon Open Money Stack',
+        detail: 'Nov 12, 2026: Polygon Open Money Stack launches for 17M+ SoFi members and merchant checkout rails.',
+        ytdIndex: 10,
+      },
+      {
+        date: 'Dec 7, 2026',
+        shortTitle: '+300M Solana Supply Mint',
+        detail: 'Dec 7, 2026 (21:42 UTC): Single 300M SOFID mint on Solana lifts total supply +76% to ~$706.18M.',
+        ytdIndex: 11,
+      },
+    ];
+
+    const HISTORY_DATA = {
+      YTD: {
+        labels: ['Jan 26', 'Feb 26', 'Mar 26', 'Apr 26', 'May 26', 'Jun 26', 'Jul 26', 'Aug 26', 'Sep 26', 'Oct 26', 'Nov 26', 'Dec 18'],
+        supply: {
+          all:      [24.5, 36.2, 48.0, 118.4, 174.2, 212.0, 241.5, 274.0, 315.8, 349.6, 388.4, 706.18],
+          solana:   [0.0,  0.0,  0.0,  68.0,  118.5, 152.0, 179.5, 208.0, 242.5, 266.2, 291.4, 606.10],
+          ethereum: [24.5, 36.2, 48.0, 50.4,  55.7,  60.0,  62.0,  66.0,  73.3,  83.4,  97.0,  100.08],
+          polygon:  [0.0,  0.0,  0.0,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.00001, 0.0000191],
+        },
+        volume: {
+          all:      [48, 72, 95, 148, 192, 208, 224, 240, 262, 274, 286, 145.17],
+          solana:   [0,  0,  0,  68,  92,  102, 110, 118, 128, 134, 139, 78.40],
+          ethereum: [48, 72, 95, 80,  100, 106, 114, 122, 134, 140, 147, 66.70],
+          polygon:  [0,  0,  0,  0,   0,   0,   0,   0,   0,   0,   0.02, 0.07],
+        },
+        peg: {
+          all:      [0.9997, 0.9999, 0.9996, 0.9995, 0.9998, 0.9996, 0.9997, 0.9995, 0.9922, 0.9992, 0.9995, 0.9994],
+          solana:   [1.0000, 1.0000, 1.0000, 0.9995, 0.9998, 0.9996, 0.9997, 0.9995, 0.9924, 0.9993, 0.9995, 0.9994],
+          ethereum: [0.9997, 0.9999, 0.9996, 0.9996, 0.9998, 0.9997, 0.9997, 0.9996, 0.9922, 0.9992, 0.9995, 0.9995],
+          polygon:  [1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 0.9993, 0.9994],
+        },
+      },
+      '90D': {
+        labels: ['Sep 22', 'Oct 5', 'Oct 22', 'Nov 5', 'Nov 18', 'Dec 1', 'Dec 6', 'Dec 8', 'Dec 18'],
+        supply: {
+          all:      [315.8, 332.0, 349.6, 372.0, 391.4, 406.5, 411.16, 710.2, 706.18],
+          solana:   [242.5, 254.0, 266.2, 281.0, 294.2, 306.4, 306.15, 610.1, 606.10],
+          ethereum: [73.3,  78.0,  83.4,  91.0,  97.2,  100.1, 100.08, 100.08, 100.08],
+          polygon:  [0.0,   0.0,   0.0,   0.0,   0.00001, 0.000018, 0.000019, 0.000019, 0.0000191],
+        },
+        volume: {
+          all:      [262, 268, 274, 281, 288, 294, 296.46, 218.4, 145.17],
+          solana:   [128, 131, 134, 137, 140, 142, 142.80, 118.2, 78.40],
+          ethereum: [134, 137, 140, 144, 148, 152, 153.60, 100.1, 66.70],
+          polygon:  [0,   0,   0,   0,   0.02, 0.05, 0.06,  0.07,  0.07],
+        },
+        peg: {
+          all:      [0.9994, 0.9991, 0.9993, 0.9995, 0.9994, 0.9995, 0.9994, 0.9993, 0.9994],
+          solana:   [0.9994, 0.9992, 0.9993, 0.9995, 0.9994, 0.9995, 0.9994, 0.9993, 0.9994],
+          ethereum: [0.9995, 0.9991, 0.9993, 0.9995, 0.9994, 0.9995, 0.9994, 0.9994, 0.9995],
+          polygon:  [1.0000, 1.0000, 1.0000, 1.0000, 0.9993, 0.9994, 0.9994, 0.9994, 0.9994],
+        },
+      },
+      '30D': {
+        labels: ['Nov 18', 'Nov 24', 'Nov 30', 'Dec 6', 'Dec 7 (Mint)', 'Dec 11', 'Dec 14', 'Dec 18'],
+        supply: {
+          all:      [391.4, 398.2, 405.8, 411.16, 710.2, 712.4, 709.1, 706.18],
+          solana:   [294.2, 299.4, 305.7, 306.15, 610.1, 612.3, 609.0, 606.10],
+          ethereum: [97.2,  98.8,  100.1, 100.08, 100.08, 100.08, 100.08, 100.08],
+          polygon:  [0.00001, 0.000014, 0.000017, 0.000019, 0.000019, 0.000019, 0.000019, 0.0000191],
+        },
+        volume: {
+          all:      [288, 290, 293, 296.46, 242.0, 184.5, 162.0, 145.17],
+          solana:   [140, 141, 142, 142.80, 128.4, 98.2,  86.4,  78.40],
+          ethereum: [148, 149, 151, 153.60, 113.5, 86.2,  75.5,  66.70],
+          polygon:  [0.02, 0.04, 0.05, 0.06, 0.06, 0.07, 0.07, 0.07],
+        },
+        peg: {
+          all:      [0.9994, 0.9995, 0.9994, 0.9994, 0.9992, 0.9993, 0.9994, 0.9994],
+          solana:   [0.9994, 0.9995, 0.9994, 0.9994, 0.9992, 0.9993, 0.9994, 0.9994],
+          ethereum: [0.9994, 0.9995, 0.9994, 0.9994, 0.9993, 0.9994, 0.9995, 0.9995],
+          polygon:  [0.9993, 0.9994, 0.9994, 0.9994, 0.9994, 0.9994, 0.9994, 0.9994],
+        },
+      },
+    };
+
+    const USE_CASES = [
+      {
+        id: 'cex_liquidity',
+        name: 'CEX Liquidity & Market Making',
+        shortName: 'CEX Liquidity',
+        color: '#8B5CF6',
+        mechanism: 'Continuous orderbook quoting, institutional RFQ settlement, and cross-venue arbitrage across Bullish and Kraken Prime.',
+        participants: ['Bullish', 'Kraken / Payward', 'Wintermute', 'Cumberland'],
+        primaryChain: 'Ethereum & Solana',
+        velocity: 'Very High (1.5x+ daily turnover)',
+        volumeShare: { all: 38, solana: 14, ethereum: 76, polygon: 0 },
+        supplyShare: { all: 22, solana: 10, ethereum: 62, polygon: 0 },
+      },
+      {
+        id: 'card_settlement',
+        name: 'Mastercard Card Program Settlement',
+        shortName: 'Mastercard Settlement',
+        color: '#10B981',
+        mechanism: '24/7 net settlement of SoFi Bank’s $25B annualized debit & credit card program, eliminating weekend clearing delays.',
+        participants: ['Mastercard', 'SoFi Bank, N.A.'],
+        primaryChain: 'Solana',
+        velocity: 'High (Daily institutional batches)',
+        volumeShare: { all: 26, solana: 44, ethereum: 0, polygon: 0 },
+        supplyShare: { all: 24, solana: 32, ethereum: 0, polygon: 0 },
+      },
+      {
+        id: 'b2b_treasury',
+        name: 'Big Business Banking & B2B Treasury',
+        shortName: 'B2B Treasury',
+        color: '#06B6D4',
+        mechanism: '24/7 corporate treasury sweeps and real-time B2B vendor settlement linked to SoFi Bank’s Federal Reserve master account.',
+        participants: ['Fireblocks', 'BitGo', 'Galaxy', 'SoFi Big Business'],
+        primaryChain: 'Solana',
+        velocity: 'Medium-High (Treasury cycles)',
+        volumeShare: { all: 20, solana: 32, ethereum: 8, polygon: 0 },
+        supplyShare: { all: 34, solana: 42, ethereum: 14, polygon: 0 },
+      },
+      {
+        id: 'retail_sofi_earn',
+        name: 'Retail App & Two-Tier SoFi Earn',
+        shortName: 'Retail & SoFi Earn',
+        color: '#F59E0B',
+        mechanism: '17M+ SoFi members converting 1:1 between SOFID payment rails and SoFi Earn (SOFIE, 4.40% FDIC-eligible tokenized deposit).',
+        participants: ['SoFi App (17M+)', 'SoFi Earn (SOFIE)'],
+        primaryChain: 'Solana & Ethereum',
+        velocity: 'Medium (Retail P2P & yield sweeps)',
+        volumeShare: { all: 12, solana: 10, ethereum: 16, polygon: 25 },
+        supplyShare: { all: 17, solana: 16, ethereum: 24, polygon: 30 },
+      },
+      {
+        id: 'white_label_polygon',
+        name: 'White-Label & Polygon Open Money Stack',
+        shortName: 'Open Money Stack',
+        color: '#F43F5E',
+        mechanism: 'Enterprise bank/fintech stablecoin-as-a-service and low-fee merchant checkout via Polygon Open Money Stack (Nov 12 launch).',
+        participants: ['Polygon Open Money Stack', 'Fintech Partners'],
+        primaryChain: 'Polygon PoS',
+        velocity: 'Early Rollout (High growth velocity)',
+        volumeShare: { all: 4, solana: 0, ethereum: 0, polygon: 75 },
+        supplyShare: { all: 3, solana: 0, ethereum: 0, polygon: 70 },
+      },
+    ];
+
+    let mainChartInstance = null;
+    let doughnutChartInstance = null;
+    let volDualChartInstance = null;
+    let leadLagChartInstance = null;
+    let arbWaterfallChartInstance = null;
+    let researchChainChartInstance = null;
+    let researchCounterpartyChartInstance = null;
+    let researchTypeChartInstance = null;
+    let researchSizeChartInstance = null;
+    let researchLongTailChartInstance = null;
+
+    // =========================================================================
+    // 1C. ARBITRAGE VS. ORGANIC VOLUME DATASET & PRESETS
+    // =========================================================================
+    // 6D. COUNTERPARTY & FLOW FORENSICS RENDERERS (OBCHAKEVICH FRAMEWORK)
+    // =========================================================================
+    const OBCHAKEVICH_MONTHS = ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+
+    const RESEARCH_TYPE_DATA = {
+      inflows: {
+        subtitle: 'Monthly Inflows ($B) • 5-bucket Obchakevich classification (Dec excluded as incomplete)',
+        longTail:    [0.01, 0.04, 0.09, 0.14, 0.21, 0.24, 0.22, 0.28, 0.34, 0.38],
+        primaryCex:  [0.06, 0.14, 0.36, 0.58, 0.72, 0.88, 0.78, 0.84, 0.96, 1.04],
+        otcDesks:    [0.03, 0.08, 0.26, 0.44, 0.54, 0.66, 0.52, 0.56, 0.64, 0.72],
+        otherRail:   [0.01, 0.03, 0.08, 0.12, 0.18, 0.22, 0.20, 0.28, 0.36, 0.42],
+        unlabeled:   [0.01, 0.05, 0.13, 0.24, 0.31, 0.42, 0.38, 0.46, 0.54, 0.62],
+      },
+      outflows: {
+        subtitle: 'Monthly Outflows ($B) • Majority flows to Bullish/Kraken & OTC desks (Dec excluded)',
+        longTail:    [0.01, 0.03, 0.06, 0.10, 0.14, 0.18, 0.21, 0.25, 0.29, 0.31],
+        primaryCex:  [0.07, 0.16, 0.39, 0.62, 0.78, 0.92, 0.81, 0.88, 1.01, 1.09],
+        otcDesks:    [0.03, 0.09, 0.29, 0.48, 0.59, 0.72, 0.56, 0.60, 0.68, 0.76],
+        otherRail:   [0.01, 0.02, 0.06, 0.10, 0.15, 0.19, 0.18, 0.24, 0.31, 0.38],
+        unlabeled:   [0.00, 0.03, 0.11, 0.20, 0.28, 0.39, 0.34, 0.43, 0.51, 0.58],
+      },
+    };
+
+    function renderResearchTypeChart() {
+      const dir = state.researchFlowDir;
+      const d = RESEARCH_TYPE_DATA[dir];
+      const subEl = document.getElementById('research-type-sub');
+      if (subEl) subEl.textContent = d.subtitle;
+
+      const ctx = document.getElementById('researchTypeChart').getContext('2d');
+      if (researchTypeChartInstance) {
+        researchTypeChartInstance.destroy();
+      }
+
+      researchTypeChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: OBCHAKEVICH_MONTHS,
+          datasets: [
+            {
+              label: 'Long tail (<$50M/addr)',
+              data: d.longTail,
+              backgroundColor: '#1E293B',
+              borderColor: '#475569',
+              borderWidth: 1,
+            },
+            {
+              label: 'Primary CEXs (Bullish & Kraken)',
+              data: d.primaryCex,
+              backgroundColor: '#2563EB',
+            },
+            {
+              label: 'OTC desks & market makers',
+              data: d.otcDesks,
+              backgroundColor: '#60A5FA',
+            },
+            {
+              label: 'Other exchanges & Mastercard',
+              data: d.otherRail,
+              backgroundColor: '#93C5FD',
+            },
+            {
+              label: 'Large unlabeled ($50M+/addr)',
+              data: d.unlabeled,
+              backgroundColor: 'rgba(248, 250, 252, 0.85)',
+              borderColor: '#CBD5E1',
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#CBD5E1', font: { family: 'Inter', size: 10 }, boxWidth: 10 },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(10, 15, 28, 0.96)',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              callbacks: { label: (c) => ` ${c.dataset.label}: $${c.parsed.y.toFixed(2)}B` },
+            },
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { color: 'rgba(148, 163, 184, 0.06)' },
+              ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } },
+            },
+            y: {
+              stacked: true,
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: {
+                color: '#94A3B8',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => `$${v}B`,
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderResearchView() {
+      // 1. Monthly SOFID Inflows by Chain ($B)
+      const chainCtx = document.getElementById('researchChainChart').getContext('2d');
+      if (researchChainChartInstance) researchChainChartInstance.destroy();
+
+      researchChainChartInstance = new Chart(chainCtx, {
+        type: 'bar',
+        data: {
+          labels: OBCHAKEVICH_MONTHS,
+          datasets: [
+            {
+              label: 'Solana ($11.24B)',
+              data: [0.00, 0.00, 0.42, 0.88, 1.24, 1.56, 1.38, 1.62, 1.94, 2.20],
+              backgroundColor: 'rgba(16, 185, 129, 0.82)',
+              borderColor: '#10B981',
+              borderWidth: 1,
+              borderRadius: 4,
+            },
+            {
+              label: 'Ethereum ($7.16B)',
+              data: [0.12, 0.34, 0.50, 0.64, 0.72, 0.86, 0.72, 0.80, 0.90, 0.96],
+              backgroundColor: 'rgba(6, 182, 212, 0.78)',
+              borderColor: '#06B6D4',
+              borderWidth: 1,
+              borderRadius: 4,
+            },
+            {
+              label: 'Polygon ($0.02B)',
+              data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02],
+              backgroundColor: 'rgba(139, 92, 246, 0.85)',
+              borderColor: '#8B5CF6',
+              borderWidth: 1,
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#CBD5E1', font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(10, 15, 28, 0.96)',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              callbacks: { label: (c) => ` ${c.dataset.label.split(' ')[0]}: $${c.parsed.y.toFixed(2)}B` },
+            },
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { color: 'rgba(148, 163, 184, 0.06)' },
+              ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } },
+            },
+            y: {
+              stacked: true,
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: {
+                color: '#94A3B8',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => `$${v}B`,
+              },
+            },
+          },
+        },
+      });
+
+      // 2. Flows by Labeled Counterparty (Sent to Wallets vs. Received from Wallets)
+      const cpCtx = document.getElementById('researchCounterpartyChart').getContext('2d');
+      if (researchCounterpartyChartInstance) researchCounterpartyChartInstance.destroy();
+
+      researchCounterpartyChartInstance = new Chart(cpCtx, {
+        type: 'bar',
+        data: {
+          labels: [
+            'Bullish',
+            'Kraken / Payward',
+            'Wintermute',
+            'Cumberland',
+            'Galaxy Digital',
+            'Mastercard Rail',
+            'Fireblocks / BitGo',
+            'B2C2 / OTC',
+            'Polygon Stack',
+          ],
+          datasets: [
+            {
+              label: 'Sent to wallets (Inflows)',
+              data: [4.10, 1.38, 1.54, 1.18, 1.24, 0.92, 0.68, 0.42, 0.08],
+              backgroundColor: '#2563EB',
+              borderRadius: 4,
+            },
+            {
+              label: 'Received from wallets (Outflows)',
+              data: [4.30, 1.57, 1.62, 1.42, 0.98, 1.12, 0.74, 0.48, 0.14],
+              backgroundColor: '#93C5FD',
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#CBD5E1', font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(10, 15, 28, 0.96)',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              callbacks: { label: (c) => ` ${c.dataset.label}: $${c.parsed.x.toFixed(2)}B` },
+            },
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: {
+                color: '#94A3B8',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => `$${v}B`,
+              },
+            },
+            y: {
+              stacked: true,
+              grid: { color: 'rgba(148, 163, 184, 0.06)' },
+              ticks: { color: '#CBD5E1', font: { family: 'Inter', size: 11 } },
+            },
+          },
+        },
+      });
+
+      // 3. Monthly Inflows / Outflows by Counterparty Type
+      renderResearchTypeChart();
+
+      // 4. Outgoing Transfers by Size: Share of Count vs. Share of Volume (%)
+      const sizeCtx = document.getElementById('researchSizeChart').getContext('2d');
+      if (researchSizeChartInstance) researchSizeChartInstance.destroy();
+
+      researchSizeChartInstance = new Chart(sizeCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Under $10K', '$10K–$100K', '$100K–$1M', '$1M–$10M', 'Over $10M'],
+          datasets: [
+            {
+              label: 'Share of transfers (%)',
+              data: [44, 21, 17, 15, 3],
+              backgroundColor: 'rgba(147, 197, 253, 0.85)',
+              borderColor: '#93C5FD',
+              borderWidth: 1,
+              borderRadius: 5,
+            },
+            {
+              label: 'Share of volume (%)',
+              data: [0.3, 1.4, 6.9, 49.6, 41.8],
+              backgroundColor: 'rgba(37, 99, 235, 0.88)',
+              borderColor: '#2563EB',
+              borderWidth: 1,
+              borderRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#CBD5E1', font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(10, 15, 28, 0.96)',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              callbacks: { label: (c) => ` ${c.dataset.label}: ${c.parsed.y}%` },
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(148, 163, 184, 0.06)' },
+              ticks: { color: '#CBD5E1', font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y: {
+              max: 60,
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: {
+                color: '#94A3B8',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => `${v}%`,
+              },
+            },
+          },
+        },
+      });
+
+      // 5. Long-Tail Monthly Outflows (<$50M Recipients) + Distinct Address Count
+      const ltCtx = document.getElementById('researchLongTailChart').getContext('2d');
+      if (researchLongTailChartInstance) researchLongTailChartInstance.destroy();
+
+      researchLongTailChartInstance = new Chart(ltCtx, {
+        type: 'bar',
+        data: {
+          labels: OBCHAKEVICH_MONTHS,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Long-Tail Payouts ($M)',
+              data: [8, 28, 62, 98, 142, 178, 208, 248, 288, 312],
+              yAxisID: 'yLeft',
+              backgroundColor: 'rgba(37, 99, 235, 0.80)',
+              borderColor: '#3B82F6',
+              borderWidth: 1.5,
+              borderRadius: 6,
+            },
+            {
+              type: 'line',
+              label: 'Distinct Recipient Addresses',
+              data: [38, 72, 134, 196, 268, 342, 405, 482, 548, 612],
+              yAxisID: 'yRight',
+              borderColor: '#10B981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#10B981',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#CBD5E1', font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(10, 15, 28, 0.96)',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: 'rgba(148, 163, 184, 0.25)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              callbacks: {
+                label: (c) =>
+                  c.datasetIndex === 0
+                    ? ` Long-Tail Volume: $${c.parsed.y}M`
+                    : ` Distinct Addresses: ${c.parsed.y.toLocaleString()}`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(148, 163, 184, 0.06)' },
+              ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } },
+            },
+            yLeft: {
+              position: 'left',
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: {
+                color: '#60A5FA',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => `$${v}M`,
+              },
+            },
+            yRight: {
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              ticks: {
+                color: '#10B981',
+                font: { family: 'JetBrains Mono', size: 11 },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & UI SYNC
+    // =========================================================================
+    function syncChainButtons() {
+      document.querySelectorAll('.chain-btn').forEach((btn) => {
+        const isActive = btn.dataset.chain === state.chain;
+        btn.className = `chain-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          isActive
+            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'text-slate-400 hover:text-white border border-transparent'
+        }`;
+      });
+    }
+
+    function syncTimeframeButtons() {
+      document.querySelectorAll('.tf-btn').forEach((btn) => {
+        const isActive = btn.dataset.tf === state.timeframe;
+        btn.className = `tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+          isActive
+            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+            : 'text-slate-400 hover:text-white border border-transparent'
+        }`;
+      });
+    }
+
+    function bindEvents() {
+      // Top-level View Switcher
+      document.querySelectorAll('.view-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          document.querySelectorAll('.view-tab-btn').forEach((b) => {
+            const active = b.dataset.view === state.view;
+            b.className = `view-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
+              active
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`;
+          });
+
+          const overviewEl = document.getElementById('view-overview');
+          const volEl = document.getElementById('view-volatility');
+          const arbEl = document.getElementById('view-arbitrage');
+          const resEl = document.getElementById('view-research');
+
+          overviewEl.classList.add('hidden');
+          volEl.classList.add('hidden');
+          arbEl.classList.add('hidden');
+          resEl.classList.add('hidden');
+
+          if (state.view === 'overview') {
+            overviewEl.classList.remove('hidden');
+          } else if (state.view === 'volatility') {
+            volEl.classList.remove('hidden');
+            renderVolKPIs();
+            renderVolDualChart();
+            renderVolAttribution();
+            renderLeadLagChart();
+          } else if (state.view === 'arbitrage') {
+            arbEl.classList.remove('hidden');
+            renderArbitrageView();
+          } else if (state.view === 'research') {
+            resEl.classList.remove('hidden');
+            renderResearchView();
+          }
+        });
+      });
+
+      // Arbitrage Presets
+      document.querySelectorAll('.arb-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const presetKey = btn.dataset.preset;
+          const p = ARB_PRESETS[presetKey];
+          state.arbPreset = presetKey;
+          state.arbTurnoverCap = p.turnoverCap;
+          state.arbCvdThreshold = p.cvdThreshold;
+          state.arbBasisThreshold = p.basisThreshold;
+
+          document.getElementById('slider-turnover').value = p.turnoverCap;
+          document.getElementById('slider-cvd').value = p.cvdThreshold;
+          document.getElementById('slider-basis').value = p.basisThreshold;
+
+          syncArbPresetButtons();
+          renderArbitrageView();
+        });
+      });
+
+      // Arbitrage Sliders
+      document.getElementById('slider-turnover').addEventListener('input', (e) => {
+        state.arbPreset = 'custom';
+        state.arbTurnoverCap = Number(e.target.value);
+        syncArbPresetButtons();
+        renderArbitrageView();
+      });
+
+      document.getElementById('slider-cvd').addEventListener('input', (e) => {
+        state.arbPreset = 'custom';
+        state.arbCvdThreshold = Number(e.target.value);
+        syncArbPresetButtons();
+        renderArbitrageView();
+      });
+
+      document.getElementById('slider-basis').addEventListener('input', (e) => {
+        state.arbPreset = 'custom';
+        state.arbBasisThreshold = Number(e.target.value);
+        syncArbPresetButtons();
+        renderArbitrageView();
+      });
+
+      // Volatility Regime Filter
+      document.querySelectorAll('.regime-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.volRegime = btn.dataset.regime;
+          document.querySelectorAll('.regime-btn').forEach((b) => {
+            const active = b.dataset.regime === state.volRegime;
+            b.className = `regime-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              active
+                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`;
+          });
+          renderVolKPIs();
+          renderVolDualChart();
+          renderVolAttribution();
+        });
+      });
+
+      // Volatility Right-Axis Metric Selector
+      document.querySelectorAll('.vol-metric-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.volMetric = btn.dataset.volMetric;
+          document.querySelectorAll('.vol-metric-btn').forEach((b) => {
+            const active = b.dataset.volMetric === state.volMetric;
+            b.className = `vol-metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              active ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+            }`;
+          });
+          renderVolDualChart();
+        });
+      });
+
+      // Research Counterparty Type Inflows / Outflows Toggle
+      document.querySelectorAll('.research-flow-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.researchFlowDir = btn.dataset.flow;
+          document.querySelectorAll('.research-flow-btn').forEach((b) => {
+            const active = b.dataset.flow === state.researchFlowDir;
+            b.className = `research-flow-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              active
+                ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`;
+          });
+          renderResearchTypeChart();
+        });
+      });
+
+      document.querySelectorAll('.chain-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.chain = btn.dataset.chain;
+          syncChainButtons();
+          renderKPIs();
+          renderMainChart();
+          renderUsageSection();
+        });
+      });
+
+      document.querySelectorAll('.chain-summary-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const target = card.dataset.chainCard;
+          state.chain = state.chain === target ? 'all' : target;
+          syncChainButtons();
+          renderKPIs();
+          renderMainChart();
+          renderUsageSection();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('.metric-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.metric = btn.dataset.metric;
+          document.querySelectorAll('.metric-btn').forEach((b) => {
+            const active = b.dataset.metric === state.metric;
+            b.className = `metric-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              active ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+            }`;
+          });
+          renderMainChart();
+        });
+      });
+
+      document.querySelectorAll('.tf-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.timeframe = btn.dataset.tf;
+          if (state.timeframe !== 'YTD') {
+            state.selectedMilestoneIdx = null;
+            renderMilestones();
+          }
+          syncTimeframeButtons();
+          renderMainChart();
+        });
+      });
+
+      document.querySelectorAll('.usage-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.usageMode = btn.dataset.mode;
+          document.querySelectorAll('.usage-mode-btn').forEach((b) => {
+            const active = b.dataset.mode === state.usageMode;
+            b.className = `usage-mode-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+              active
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`;
+          });
+          renderUsageSection();
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderKPIs();
+      renderMilestones();
+      renderMainChart();
+      renderUsageSection();
+    });
+  </script>
+</body>
+</html>
