@@ -1,10 +1,12 @@
 # Automatically publishes sofid_analytics_dashboard.html to GitHub Pages
-# on every push to the main branch (or via manual trigger in the Actions tab).
+# on every push to the main branch, daily schedule, or manual trigger
 name: Deploy SOFID Dashboard to GitHub Pages
 
 on:
   push:
     branches: ["main"]
+  schedule:
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 # Required permissions for GitHub Pages deployment
